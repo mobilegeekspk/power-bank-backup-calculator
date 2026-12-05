@@ -1,0 +1,6 @@
+node_modules
+.DS_Store
+# private working files, not for the public repository
+live-fix-1205/
+preview/
+launch/
