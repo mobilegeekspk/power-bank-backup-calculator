@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Bank Backup Calculator — demo</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://www.mobilegeeks.pk/power-bank-calculator/">
+<style>
+/*! Power Bank Backup Calculator — styles. Mobile first; logical properties so right-to-left (Urdu) mirrors itself. */
+.pbbc-root {
+	--pbbc-a: #c84013;
+	--pbbc-a-ink: #8a2e0d;
+	--pbbc-soft: #fdf1ea;
+	--pbbc-line: #eadfd8;
+	--pbbc-ink: #13212e;
+	--pbbc-mute: #56616b;
+	--pbbc-err: #b42318;
+	--pbbc-ok: #18794e;
+	--pbbc-warn: #9a6700;
+	box-sizing: border-box;
+	max-width: 760px;
+	margin: 16px auto;
+	padding: 16px;
+	background: #fff;
+	border: 1px solid var(--pbbc-line);
+	border-radius: 16px;
+	color: var(--pbbc-ink);
+	font-size: 16px;
+	line-height: 1.5;
+	text-align: start;
+}
+.pbbc-root *, .pbbc-root *::before, .pbbc-root *::after { box-sizing: border-box; }
+.pbbc-rtl {
+	font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif;
+	line-height: 2;
+}
+.pbbc-rtl input, .pbbc-rtl select, .pbbc-rtl button { font-family: inherit; }
+.pbbc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.pbbc-title { margin: 0; font-size: 1.35rem; line-height: 1.3; font-weight: 800; }
+.pbbc-rtl .pbbc-title { line-height: 1.9; }
+.pbbc-lang {
+	flex: 0 0 auto; min-height: 44px; padding: 0 16px; border: 1px solid var(--pbbc-a); border-radius: 999px;
+	background: #fff; color: var(--pbbc-a-ink); font-weight: 700; font-size: 1rem; cursor: pointer;
+}
+.pbbc-lang[lang="ur"] { font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Noto Naskh Arabic", sans-serif; }
+.pbbc-intro { margin: 8px 0 12px; color: var(--pbbc-mute); }
+.pbbc-note { margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; background: #fff6df; color: #6b4e00; font-size: .9rem; }
+.pbbc-form { margin: 0; }
+.pbbc-dev {
+	margin: 0 0 14px; padding: 12px; min-width: 0; border: 1px solid var(--pbbc-line); border-radius: 12px; background: #fcfaf9;
+}
+.pbbc-dev legend {
+	float: none; width: auto; margin: 0; padding: 0 6px; border: 0; font-weight: 800; font-size: 1.02rem; color: var(--pbbc-ink);
+}
+.pbbc-seg { display: inline-flex; margin: 4px 0 8px; border: 1px solid #f1d6c8; border-radius: 999px; overflow: hidden; }
+.pbbc-seg label { position: relative; margin: 0; cursor: pointer; }
+.pbbc-seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.pbbc-seg span { display: block; min-height: 44px; line-height: 44px; padding: 0 16px; background: var(--pbbc-soft); color: var(--pbbc-a-ink); font-weight: 700; font-size: .95rem; }
+.pbbc-rtl .pbbc-seg span { line-height: 44px; }
+.pbbc-seg input:checked + span { background: var(--pbbc-a); color: #fff; }
+.pbbc-seg input:focus-visible + span { outline: 3px solid #1d4ed8; outline-offset: -3px; }
+.pbbc-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 12px; }
+@media (min-width: 420px) { .pbbc-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.pbbc-field { margin: 6px 0; min-width: 0; }
+.pbbc-field label { display: block; margin: 0 0 4px; font-weight: 600; font-size: .92rem; }
+.pbbc-field input, .pbbc-field select {
+	display: block; width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid #c9bdb5; border-radius: 10px;
+	background: #fff; color: var(--pbbc-ink); font-size: 1.05rem; line-height: 1.3; margin: 0;
+}
+.pbbc-field input { text-align: left; font-variant-numeric: tabular-nums; }
+.pbbc-field input:focus, .pbbc-field select:focus { outline: 3px solid #1d4ed8; outline-offset: 1px; border-color: #1d4ed8; }
+.pbbc-field.is-err input { border-color: var(--pbbc-err); background: #fff7f6; }
+.pbbc-err { margin: 4px 0 0; color: var(--pbbc-err); font-size: .88rem; font-weight: 600; }
+.pbbc-err:empty, .pbbc-warn:empty { display: none; }
+.pbbc-warn { margin: 6px 0 0; color: var(--pbbc-warn); font-weight: 600; font-size: .9rem; }
+.pbbc-help { margin: 4px 0 0; color: var(--pbbc-mute); font-size: .86rem; }
+.pbbc-conv { margin: 4px 0 0; font-size: .86rem; color: var(--pbbc-a-ink); font-variant-numeric: tabular-nums; }
+.pbbc-conv:empty { display: none; }
+.pbbc-btn {
+	display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 18px; border: 0; border-radius: 10px;
+	background: var(--pbbc-a); color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer;
+}
+.pbbc-btn[disabled] { opacity: .5; cursor: not-allowed; }
+.pbbc-btn-ghost { width: 100%; margin: 0 0 14px; background: #fff; color: var(--pbbc-a-ink); border: 1px dashed var(--pbbc-a); }
+.pbbc-link { min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--pbbc-a-ink); text-decoration: underline; font-size: .88rem; font-weight: 600; cursor: pointer; }
+.pbbc-btn:focus-visible, .pbbc-lang:focus-visible, .pbbc-link:focus-visible, .pbbc-prod:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.pbbc-result { margin: 4px 0 0; padding: 14px; border-radius: 14px; background: linear-gradient(180deg, #fff6f1 0, #fff 70%); border: 1px solid var(--pbbc-line); }
+.pbbc-rtitle { margin: 0 0 8px; font-size: 1.05rem; font-weight: 800; }
+.pbbc-card { margin: 0 0 12px; padding: 12px; border-radius: 12px; background: #fff; border: 1px solid var(--pbbc-line); }
+.pbbc-card-h { margin: 0; font-weight: 700; color: var(--pbbc-mute); font-size: .92rem; }
+.pbbc-big { margin: 2px 0; font-size: 2.6rem; line-height: 1.1; font-weight: 800; color: var(--pbbc-a); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.pbbc-rtl .pbbc-big { line-height: 1.5; }
+.pbbc-big span { font-size: 1rem; font-weight: 700; color: var(--pbbc-ink); letter-spacing: 0; }
+.pbbc-line { margin: 4px 0; }
+.pbbc-small { margin: 4px 0; font-size: .86rem; color: var(--pbbc-mute); }
+.pbbc-fly { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; font-size: .88rem; }
+.pbbc-fly-ok { background: #ecfdf3; color: #0b4f32; }
+.pbbc-fly-approval { background: #fff6df; color: #6b4e00; }
+.pbbc-fly-no { background: #fdeeee; color: #7a1a12; }
+.pbbc-ratio { margin: 0 0 10px; font-weight: 700; }
+.pbbc-fix { margin: 6px 0; color: var(--pbbc-err); font-weight: 700; }
+.pbbc-use { margin: 10px 0; font-size: .9rem; color: var(--pbbc-ink); }
+.pbbc-share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pbbc-copied { font-weight: 700; color: var(--pbbc-ok); }
+.pbbc-shareurl { flex: 1 1 100%; min-height: 44px; padding: 8px; border: 1px solid #c9bdb5; border-radius: 8px; font-size: .85rem; }
+.pbbc-shop { margin: 14px 0 4px; }
+.pbbc-shop-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 560px) { .pbbc-shop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pbbc-prod {
+	display: grid; grid-template-columns: 72px minmax(0, 1fr); grid-template-areas: "t t" "i n" "i m" "i p"; gap: 2px 10px;
+	padding: 10px; border: 1px solid var(--pbbc-line); border-radius: 12px; background: #fff; color: var(--pbbc-ink); text-decoration: none;
+}
+@media (min-width: 560px) { .pbbc-prod { grid-template-columns: minmax(0, 1fr); grid-template-areas: "t" "i" "n" "m" "p"; } }
+.pbbc-prod img { grid-area: i; width: 72px; height: 72px; object-fit: contain; }
+@media (min-width: 560px) { .pbbc-prod img { width: 96px; height: 96px; margin: 4px auto; } }
+.pbbc-tier { grid-area: t; font-size: .8rem; font-weight: 800; color: var(--pbbc-a-ink); }
+.pbbc-pname { grid-area: n; font-weight: 600; font-size: .9rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pbbc-rtl .pbbc-pname { line-height: 1.6; }
+.pbbc-pmeta { grid-area: m; font-size: .8rem; color: var(--pbbc-mute); }
+.pbbc-price { grid-area: p; font-weight: 800; }
+.pbbc-method { margin: 14px 0 0; }
+.pbbc-method summary { min-height: 44px; display: flex; align-items: center; font-weight: 800; cursor: pointer; color: var(--pbbc-a-ink); }
+.pbbc-method p, .pbbc-method li { font-size: .95rem; }
+.pbbc-method h4 { margin: 12px 0 4px; font-size: 1rem; }
+.pbbc-formula { padding: 8px 12px; border-radius: 8px; background: #f4f1ef; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9rem; text-align: left; }
+.pbbc-sources li { margin: 0 0 6px; overflow-wrap: anywhere; }
+.pbbc-sources a { color: #1d4ed8; }
+.pbbc-muted { color: var(--pbbc-mute); font-size: .85rem; }
+.pbbc-noscript { padding: 12px; border: 1px solid var(--pbbc-line); border-radius: 12px; }
+@media (min-width: 640px) {
+	.pbbc-root { padding: 22px; }
+	.pbbc-title { font-size: 1.6rem; }
+	.pbbc-big { font-size: 3.2rem; }
+}
+@media (prefers-reduced-motion: reduce) { .pbbc-root * { transition: none !important; } }
+
+</style>
+<style>
+	body { margin: 0; padding: 12px; background: #f6f3f1; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+	.demo-foot { max-width: 760px; margin: 8px auto 24px; font-size: 14px; color: #56616b; text-align: center; }
+	.demo-foot a { color: #1d4ed8; }
+</style>
+</head>
+<body>
+<div class="pbbc-root" data-lang="en" data-share-base="https://www.mobilegeeks.pk/power-bank-calculator/">
+	<noscript><p class="pbbc-noscript">This calculator needs JavaScript. The formula: full charges = power bank Wh × efficiency (about 60–75%) ÷ phone battery Wh.</p></noscript>
+</div>
+<p class="demo-foot">Standalone demo. <a href="https://www.mobilegeeks.pk/power-bank-calculator/">Use the online calculator</a> · Shared links open on mobilegeeks.pk.</p>
+<script>
+/*!
+ * Power Bank Backup Calculator — calculation core
+ * Mobile Geeks Pakistan · https://www.mobilegeeks.pk/power-bank-calculator/
+ *
+ * Pure functions, no DOM. The same file runs in the standalone demo, in the WordPress plugin and in the Node tests.
+ *
+ *   Wh                    = mAh × nominal cell volts ÷ 1000
+ *   equivalent full charges = power-bank Wh × end-to-end efficiency ÷ phone battery Wh
+ *
+ * Efficiency is applied exactly once (to the power bank's energy). The result is a range: one number for the low end
+ * of the efficiency range and one for the high end.
+ */
+(function (root, factory) {
+	'use strict';
+	var api = factory();
+	if (typeof module === 'object' && module.exports) {
+		module.exports = api;
+	} else {
+		root.PBBC = api;
+	}
+}(typeof self !== 'undefined' ? self : this, function () {
+	'use strict';
+
+	var VERSION = '1.0.2';
+	var RELEASED = '2026-12-06';
+
+	/* Input limits. Wide enough for real devices, tight enough to catch typing slips. */
+	var LIMITS = {
+		bank:  { mahMin: 500,  mahMax: 100000, whMin: 1,   whMax: 400 },
+		phone: { mahMin: 500,  mahMax: 20000,  whMin: 1,   whMax: 80 },
+		volt:  { min: 3.0, max: 4.5 },            /* one lithium cell, nominal */
+		eff:   { min: 1, max: 100, warnAbove: 95, warnBelow: 40 }
+	};
+
+	/* USB / charger output voltages people often type by mistake into the "cell voltage" box. */
+	var USB_VOLTS = [5, 9, 12, 15, 20, 28];
+
+	/**
+	 * Read a number the way a person types it: "20,000", " 3.7 ", Urdu/Arabic-Indic digits ("۲۰۰۰۰", "٣٫٧").
+	 * Commas are thousands separators; the decimal mark is "." or the Arabic decimal separator "٫".
+	 * Returns NaN for blank or non-numeric text.
+	 */
+	function parseNum(value) {
+		if (typeof value === 'number') {
+			return isFinite(value) ? value : NaN;
+		}
+		if (value === null || value === undefined) {
+			return NaN;
+		}
+		var s = String(value).trim();
+		if (s === '') {
+			return NaN;
+		}
+		s = s.replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+			.replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+			.replace(/٫/g, '.')               /* Arabic decimal separator */
+			.replace(/[,٬\s ]/g, '');   /* thousands separators and spaces */
+		if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) {
+			return NaN;
+		}
+		return parseFloat(s);
+	}
+
+	/** Wh = mAh × V ÷ 1000 */
+	function toWh(mah, volts) {
+		return mah * volts / 1000;
+	}
+
+	/** Round to one decimal, avoiding binary noise such as 1.4000000000000001. */
+	function round1(x) {
+		return Math.round((x + 1e-9) * 10) / 10;
+	}
+
+	function checkNumber(raw, min, max) {
+		var n = parseNum(raw);
+		if (raw === null || raw === undefined || String(raw).trim() === '') {
+			return { error: 'blank' };
+		}
+		if (isNaN(n)) {
+			return { error: 'nan' };
+		}
+		if (n === 0) {
+			return { error: 'zero' };
+		}
+		if (n < 0) {
+			return { error: 'negative' };
+		}
+		if (n < min || n > max) {
+			return { error: 'range', min: min, max: max };
+		}
+		return { value: n };
+	}
+
+	function checkVolts(raw) {
+		var n = parseNum(raw);
+		if (!isNaN(n) && USB_VOLTS.indexOf(n) > -1) {
+			return { error: 'volt_usb' };
+		}
+		var r = checkNumber(raw, LIMITS.volt.min, LIMITS.volt.max);
+		if (r.error === 'range') {
+			r.error = 'volt_range';
+		}
+		return r;
+	}
+
+	/**
+	 * Work out one device's energy.
+	 * dev  = { mode: 'mah' | 'wh', mah: '20000', v: '3.7', wh: '74' }   (strings or numbers)
+	 * kind = 'bank' | 'phone'
+	 * Returns { ok: true, wh, fromMah: bool } or { ok: false, errors: { field: code } }.
+	 */
+	function energy(dev, kind) {
+		var lim = LIMITS[kind];
+		var errors = {};
+		dev = dev || {};
+		if (dev.mode === 'wh') {
+			var w = checkNumber(dev.wh, lim.whMin, lim.whMax);
+			if (w.error) {
+				errors.wh = w;
+				return { ok: false, errors: errors };
+			}
+			return { ok: true, wh: w.value, fromMah: false };
+		}
+		var m = checkNumber(dev.mah, lim.mahMin, lim.mahMax);
+		var v = checkVolts(dev.v);
+		if (m.error) {
+			errors.mah = m;
+		}
+		if (v.error) {
+			errors.v = v;
+		}
+		if (m.error || v.error) {
+			return { ok: false, errors: errors };
+		}
+		return { ok: true, wh: toWh(m.value, v.value), fromMah: true, mah: m.value, v: v.value };
+	}
+
+	/**
+	 * Check an efficiency range given in percent. Returns fractions.
+	 * { ok, lo, hi, warn: 'high' | 'low' | null } or { ok: false, errors }
+	 */
+	function efficiency(loRaw, hiRaw) {
+		var errors = {};
+		var lo = checkNumber(loRaw, LIMITS.eff.min, LIMITS.eff.max);
+		var hi = checkNumber(hiRaw, LIMITS.eff.min, LIMITS.eff.max);
+		if (lo.error) {
+			errors.lo = lo.error === 'range' ? { error: 'eff_range' } : lo;
+		}
+		if (hi.error) {
+			errors.hi = hi.error === 'range' ? { error: 'eff_range' } : hi;
+		}
+		if (!lo.error && !hi.error && lo.value > hi.value) {
+			errors.hi = { error: 'eff_order' };
+		}
+		if (errors.lo || errors.hi) {
+			return { ok: false, errors: errors };
+		}
+		var warn = null;
+		if (hi.value > LIMITS.eff.warnAbove) {
+			warn = 'high';
+		} else if (lo.value < LIMITS.eff.warnBelow) {
+			warn = 'low';
+		}
+		return { ok: true, lo: lo.value / 100, hi: hi.value / 100, warn: warn };
+	}
+
+	/** Equivalent full charges for an efficiency range. Efficiency is applied once. */
+	function charges(bankWh, phoneWh, effLo, effHi) {
+		var low = bankWh * effLo / phoneWh;
+		var high = bankWh * effHi / phoneWh;
+		return {
+			low: low,
+			high: high,
+			lowR: round1(low),
+			highR: round1(high),
+			deliveredLowWh: bankWh * effLo,
+			deliveredHighWh: bankWh * effHi
+		};
+	}
+
+	/**
+	 * Whole calculation from the UI state.
+	 * state = { a: dev, b: dev & {on}, p: dev, e: { lo, hi } }
+	 * Returns { ok, errors: { 'a.mah': {...}, ... }, phone, eff, results: { a: {...}, b: {...} } }
+	 */
+	function compute(state) {
+		var out = { ok: true, errors: {}, results: {} };
+		function collect(prefix, r) {
+			if (!r.ok) {
+				out.ok = false;
+				Object.keys(r.errors).forEach(function (k) {
+					out.errors[prefix + '.' + k] = r.errors[k];
+				});
+			}
+		}
+		var phone = energy(state.p, 'phone');
+		var eff = efficiency(state.e && state.e.lo, state.e && state.e.hi);
+		var a = energy(state.a, 'bank');
+		var b = state.b && state.b.on ? energy(state.b, 'bank') : null;
+		collect('p', phone);
+		collect('e', eff);
+		collect('a', a);
+		if (b) {
+			collect('b', b);
+		}
+		out.phone = phone;
+		out.eff = eff;
+		out.a = a;
+		out.b = b;
+		if (phone.ok && eff.ok) {
+			if (a.ok) {
+				out.results.a = charges(a.wh, phone.wh, eff.lo, eff.hi);
+			}
+			if (b && b.ok) {
+				out.results.b = charges(b.wh, phone.wh, eff.lo, eff.hi);
+			}
+		}
+		return out;
+	}
+
+	/* ---------- Share links ----------
+	 * Inputs go in the URL fragment (#…), never the query string, so a shared link is the same page to search engines
+	 * and caches; only the browser reads the fragment. Format (readable, stable):
+	 *   #pbbc=1&a=mah:20000:3.7&b=wh:40&p=mah:5000:3.85&e=70-80&l=ur
+	 */
+	function encDev(d) {
+		if (!d) {
+			return '';
+		}
+		var clean = function (x) {
+			var n = parseNum(x);
+			return isNaN(n) ? '' : String(n);
+		};
+		return d.mode === 'wh' ? 'wh:' + clean(d.wh) : 'mah:' + clean(d.mah) + ':' + clean(d.v);
+	}
+
+	function decDev(s) {
+		if (!s) {
+			return null;
+		}
+		var parts = String(s).split(':');
+		if (parts[0] === 'wh' && parts.length >= 2) {
+			return { mode: 'wh', wh: parts[1] };
+		}
+		if (parts[0] === 'mah' && parts.length >= 3) {
+			return { mode: 'mah', mah: parts[1], v: parts[2] };
+		}
+		return null;
+	}
+
+	function encode(state) {
+		var parts = ['pbbc=1', 'a=' + encDev(state.a)];
+		if (state.b && state.b.on) {
+			parts.push('b=' + encDev(state.b));
+		}
+		parts.push('p=' + encDev(state.p));
+		if (state.p && state.p.phone) {
+			parts.push('ph=' + encodeURIComponent(state.p.phone));
+		}
+		parts.push('e=' + parseNum(state.e.lo) + '-' + parseNum(state.e.hi));
+		if (state.lang && state.lang !== 'en') {
+			parts.push('l=' + state.lang);
+		}
+		return parts.join('&');
+	}
+
+	/** Read a fragment (with or without "#"). Returns a partial state or null when it is not ours. */
+	function decode(hash) {
+		var s = String(hash || '').replace(/^#/, '');
+		if (s.indexOf('pbbc=') === -1) {
+			return null;
+		}
+		var q = {};
+		s.split('&').forEach(function (kv) {
+			var i = kv.indexOf('=');
+			if (i > 0) {
+				var key = kv.slice(0, i);
+				var val = kv.slice(i + 1);
+				try {
+					val = decodeURIComponent(val);
+				} catch (e) { /* keep raw */ }
+				q[key] = val;
+			}
+		});
+		var st = {};
+		var a = decDev(q.a);
+		var b = decDev(q.b);
+		var p = decDev(q.p);
+		if (a) {
+			st.a = a;
+		}
+		if (b) {
+			b.on = true;
+			st.b = b;
+		} else {
+			st.b = { on: false };
+		}
+		if (p) {
+			if (q.ph && /^[a-z0-9-]{1,60}$/.test(q.ph)) {
+				p.phone = q.ph;
+			}
+			st.p = p;
+		}
+		if (q.e && /^[\d.]+-[\d.]+$/.test(q.e)) {
+			var e = q.e.split('-');
+			st.e = { lo: e[0], hi: e[1] };
+		}
+		if (q.l === 'ur' || q.l === 'en') {
+			st.lang = q.l;
+		}
+		return st;
+	}
+
+
+	/* ---------- Flying ----------
+	 * ICAO rules from 27 March 2026 as published by the UK CAA: power banks in hand luggage only; up to 100 Wh without
+	 * approval; 100–160 Wh needs the airline's approval; above 160 Wh not allowed; at most two per person; no recharging
+	 * them on board. Many airlines are stricter.
+	 */
+	var FLIGHT = { ok: 100, approval: 160 };
+	function flight(wh) {
+		if (!(wh > 0)) {
+			return null;
+		}
+		return wh <= FLIGHT.ok + 1e-9 ? 'ok' : (wh <= FLIGHT.approval + 1e-9 ? 'approval' : 'no');
+	}
+
+	/** "Galaxy A15" + "Samsung" -> "samsung-galaxy-a15" (same as WordPress sanitize_title for these names). */
+	function slug(brand, model) {
+		return (brand + ' ' + model).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+	}
+
+	/**
+	 * Links made by the first version of the calculator used the query string:
+	 *   ?bank=20000 | ?bank=custom&bank_custom=12000, &phone=<slug>|typical|custom, &mah=4500, &v=3.7
+	 * Returns a state for those links, or null. phones = [[brand, model, mAh], ...]
+	 */
+	function decodeLegacy(search, phones) {
+		var q = {};
+		String(search || '').replace(/^\?/, '').split('&').forEach(function (kv) {
+			var i = kv.indexOf('=');
+			if (i > 0) {
+				try {
+					q[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' '));
+				} catch (e) { /* ignore */ }
+			}
+		});
+		if (!q.bank && !q.phone && !q.mah) {
+			return null;
+		}
+		var bank = q.bank === 'custom' ? parseNum(q.bank_custom) : parseNum(q.bank);
+		var v = parseNum(q.v);
+		var st = { a: { mode: 'mah', mah: String(bank > 0 ? bank : 20000), v: String([3.6, 3.7, 3.85].indexOf(v) > -1 ? v : 3.7) }, b: { on: false } };
+		var mah = 5000, ph = '';
+		if (q.phone === 'custom' || (!q.phone && q.mah)) {
+			mah = parseNum(q.mah) > 0 ? parseNum(q.mah) : 5000;
+		} else if (q.phone && q.phone !== 'typical') {
+			(phones || []).forEach(function (r) {
+				if (slug(r[0], r[1]) === q.phone) {
+					mah = r[2];
+					ph = q.phone;
+				}
+			});
+		}
+		st.p = { mode: 'mah', mah: String(mah), v: '3.85', phone: ph };
+		return st;
+	}
+
+	/**
+	 * Shop suggestions: one product per tier for this phone, best seller first, cheaper wins a tie.
+	 * items = [{ name, mah, w, price, url, img, sales }], cell voltage assumed for the product's mAh.
+	 * tiers by equivalent full charges at the middle of the efficiency range.
+	 */
+	var TIERS = [['pocket', 1.0, 2.0], ['daily', 2.0, 3.5], ['travel', 3.5, 99]];
+	function picks(items, phoneWh, effLo, effHi, cellV) {
+		var mid = (effLo + effHi) / 2;
+		var out = [];
+		TIERS.forEach(function (t) {
+			var best = null;
+			(items || []).forEach(function (it) {
+				var wh = toWh(it.mah, cellV || 3.7);
+				var c = wh * mid / phoneWh;
+				if (c < t[1] || c >= t[2]) {
+					return;
+				}
+				if (!best || it.sales > best.it.sales || (it.sales === best.it.sales && it.price < best.it.price)) {
+					best = { tier: t[0], it: it, r: charges(wh, phoneWh, effLo, effHi), flight: flight(wh) };
+				}
+			});
+			if (best) {
+				out.push(best);
+			}
+		});
+		return out;
+	}
+
+	return {
+		VERSION: VERSION,
+		RELEASED: RELEASED,
+		LIMITS: LIMITS,
+		parseNum: parseNum,
+		toWh: toWh,
+		round1: round1,
+		energy: energy,
+		efficiency: efficiency,
+		charges: charges,
+		compute: compute,
+		encode: encode,
+		decode: decode,
+		flight: flight,
+		slug: slug,
+		decodeLegacy: decodeLegacy,
+		picks: picks,
+		FLIGHT: FLIGHT
+	};
+}));
+
+</script>
+<script>
+/*!
+ * Power Bank Backup Calculator — English and Urdu text. {x} placeholders are filled by the UI.
+ */
+(function (root) {
+	'use strict';
+	var T = {
+		en: {
+			dir: 'ltr',
+			langName: 'English',
+			switchTo: 'اردو',
+			title: 'Power Bank Backup Calculator',
+			intro: 'How many full charges can this power bank realistically give my phone? Enter the numbers from the labels. The answer is an estimated range, not a lab measurement.',
+			exampleNote: 'Example values are filled in. Replace them with the numbers on your power bank and phone.',
+			bankA: 'Power bank',
+			bankB: 'Second power bank',
+			phone: 'Your phone battery',
+			compare: 'Compare with a second power bank',
+			removeCompare: 'Remove',
+			modeMah: 'mAh + volts',
+			modeWh: 'Wh',
+			mah: 'Capacity (mAh)',
+			volts: 'Nominal cell voltage (V)',
+			wh: 'Energy (Wh)',
+			bankVoltHelp: 'Assumption: most power bank labels rate the cells at 3.6–3.7 V. Use the voltage printed next to the mAh on your label. Not the 5 V or 9 V USB output.',
+			phoneVoltHelp: 'Assumption: many recent phone batteries are rated about 3.85 V (some 3.8–3.82 V). Check the battery label or the maker’s spec sheet.',
+			whHelp: 'Wh is often printed on the label (for example “74Wh”). If it is, use it: it already includes the voltage.',
+			eff: 'End-to-end efficiency (%)',
+			effLo: 'Low',
+			effHi: 'High',
+			effHelp: 'The share of the power bank’s stored energy that ends up in the phone battery, after losses in the power bank’s voltage converter, the cable and the phone’s own charging circuit. Edit it if you have a measured figure.',
+			effWarnHigh: 'Above 95% is unusually high for a power bank charging a phone. Check the number.',
+			effWarnLow: 'Below 40% is unusually low. Check the number, or check whether the phone was in use while charging.',
+			resultTitle: 'Estimated equivalent full charges',
+			resultRange: '{lo}–{hi}',
+			resultSingle: 'about {x}',
+			resultUnit: 'full charges',
+			resultLine: '{bank} gives a {phone} phone about {range} full charges.',
+			energyLine: 'Stored: {bank} · reaches the phone: {dl} · phone battery: {phone}',
+			compareLine: 'The second power bank gives about {x}× the charges of the first.',
+			fromMah: '{mah} mAh × {v} V ÷ 1000 = {wh} Wh',
+			useNote: 'Using the phone while it charges (screen on, games, video, hotspot) uses some of the energy, so you get fewer full charges. Heat, an old power bank and an old phone battery also lower the number.',
+			copy: 'Copy share link',
+			copied: 'Link copied',
+			copyFail: 'Copy the link below:',
+			fix: 'Fix the highlighted box to see a result.',
+			err_blank: 'Enter a number.',
+			err_nan: 'Use digits only, for example 20000 or 3.7.',
+			err_zero: 'Must be more than 0.',
+			err_negative: 'Must be more than 0.',
+			err_range: 'Use a number between {min} and {max}.',
+			err_volt_usb: '{n} V is a USB output voltage. Enter the battery’s nominal cell voltage (usually 3.6–3.85 V).',
+			err_volt_range: 'Nominal cell voltage should be between 3.0 and 4.5 V.',
+			err_eff_range: 'Use a percentage from 1 to 100.',
+			err_eff_order: 'High must be the same as or more than Low.',
+			methodTitle: 'How this estimate works',
+			m1: 'Battery size is compared in watt-hours (Wh), because mAh alone ignores voltage. When you enter mAh, the calculator converts it: Wh = mAh × nominal volts ÷ 1000.',
+			m2: 'Equivalent full charges = power bank Wh × end-to-end efficiency ÷ phone battery Wh. The efficiency is applied once. The low and high efficiency give the low and high ends of the range, rounded to one decimal.',
+			m3: 'Two different voltages matter. The nominal cell voltage (about 3.6–3.85 V) is what the mAh rating is counted at, so it converts mAh to stored energy. The USB output voltage (5 V, or 9 V and higher with fast charging) is how the power is carried down the cable; it does not change how much energy is stored. Do not put the USB voltage into the cell voltage box.',
+			m4: 'The efficiency range covers the losses on the way: the power bank’s step-up converter, the cable, and the phone’s charging circuit and battery. Real losses depend on the devices, charging speed, temperature and battery age.',
+			limitsTitle: 'Limitations',
+			l1: '“Equivalent full charges” means energy equal to 0% → 100% of the phone battery. In practice people top up from 20–30%, so they get more top-ups than full charges.',
+			l2: 'The efficiency range is an editable assumption, not a measurement of your devices.',
+			l3: 'Labels can be wrong or optimistic, and capacity falls as batteries age.',
+			l4: 'Not for laptops or devices with multi-cell batteries without checking the Wh on their label.',
+			sourcesTitle: 'Sources',
+			versionLine: 'Version {v} · {d} · by Mobile Geeks, Lahore',
+			openTool: 'Open the calculator on Mobile Geeks',
+			pickPhone: 'Pick your phone (optional)',
+			pickNone: 'Not listed: type the battery size',
+			pickedFrom: 'Battery size from the maker’s spec sheet; voltage is the 3.85 V assumption.',
+			flyTitle: 'Flying',
+			fly_ok: 'Up to 100 Wh: allowed in hand luggage without approval. Never in checked bags, at most two power banks, no recharging on board.',
+			fly_approval: '100–160 Wh: needs your airline’s approval, and many airlines refuse. Check before you fly.',
+			fly_no: 'Above 160 Wh: not allowed on passenger flights.',
+			flyNote: 'Rules from ICAO, 27 March 2026. Many airlines are stricter.',
+			shopTitle: 'In stock for this phone',
+			tier_pocket: 'Pocket',
+			tier_daily: 'All day',
+			tier_travel: 'Biggest',
+			shopCharges: '{x} charges',
+			shopNote: 'Charges assume the product’s mAh is rated at 3.7 V and your efficiency range.',
+			noscript: 'This calculator needs JavaScript. The formula: full charges = power bank Wh × efficiency (about 60–75%) ÷ phone battery Wh.',
+			pbHint: 'Example: 20000'
+		},
+		ur: {
+			dir: 'rtl',
+			langName: 'اردو',
+			switchTo: 'English',
+			title: 'پاور بینک بیک اپ کیلکولیٹر',
+			intro: 'یہ پاور بینک میرا فون حقیقت میں کتنی بار پورا چارج کر سکتا ہے؟ لیبل پر لکھے نمبر درج کریں۔ جواب ایک اندازاً رینج ہے، لیبارٹری کی پیمائش نہیں۔',
+			exampleNote: 'مثال کے نمبر پہلے سے لکھے ہیں۔ انہیں اپنے پاور بینک اور فون کے نمبروں سے بدلیں۔',
+			bankA: 'پاور بینک',
+			bankB: 'دوسرا پاور بینک',
+			phone: 'آپ کے فون کی بیٹری',
+			compare: 'دوسرے پاور بینک سے موازنہ کریں',
+			removeCompare: 'ہٹائیں',
+			modeMah: 'mAh + وولٹ',
+			modeWh: 'Wh',
+			mah: 'گنجائش (mAh)',
+			volts: 'سیل کا نارمل وولٹیج (V)',
+			wh: 'توانائی (Wh)',
+			bankVoltHelp: 'فرضیہ: زیادہ تر پاور بینک کے لیبل پر سیل 3.6–3.7 وولٹ پر لکھے ہوتے ہیں۔ لیبل پر mAh کے ساتھ لکھا وولٹیج استعمال کریں، USB کا 5 یا 9 وولٹ نہیں۔',
+			phoneVoltHelp: 'فرضیہ: بہت سے نئے فونز کی بیٹری تقریباً 3.85 وولٹ کی ہوتی ہے (کچھ 3.8–3.82 وولٹ)۔ بیٹری کا لیبل یا کمپنی کی اسپیسفکیشن دیکھیں۔',
+			whHelp: 'اکثر لیبل پر Wh لکھا ہوتا ہے (مثلاً “74Wh”)۔ اگر لکھا ہو تو وہی استعمال کریں، اس میں وولٹیج پہلے سے شامل ہے۔',
+			eff: 'شروع سے آخر تک افادیت (%)',
+			effLo: 'کم',
+			effHi: 'زیادہ',
+			effHelp: 'پاور بینک میں جمع توانائی کا وہ حصہ جو فون کی بیٹری تک پہنچتا ہے، پاور بینک کے وولٹیج کنورٹر، کیبل اور فون کے اپنے چارجنگ سرکٹ کے نقصان کے بعد۔ اگر آپ کے پاس ناپا ہوا نمبر ہے تو اسے بدل دیں۔',
+			effWarnHigh: 'فون چارج کرنے والے پاور بینک کے لیے 95% سے زیادہ غیر معمولی ہے۔ نمبر دوبارہ دیکھیں۔',
+			effWarnLow: '40% سے کم غیر معمولی ہے۔ نمبر دیکھیں، یا دیکھیں کہ چارجنگ کے دوران فون استعمال تو نہیں ہو رہا تھا۔',
+			resultTitle: 'اندازاً پورے چارج',
+			resultRange: '{lo}–{hi}',
+			resultSingle: 'تقریباً {x}',
+			resultUnit: 'پورے چارج',
+			resultLine: '{bank} والا پاور بینک {phone} والے فون کو تقریباً {range} بار پورا چارج کرتا ہے۔',
+			energyLine: 'جمع: {bank} · فون تک پہنچتی ہے: {dl} · فون کی بیٹری: {phone}',
+			compareLine: 'دوسرا پاور بینک پہلے کے مقابلے میں تقریباً {x} گنا چارج دیتا ہے۔',
+			fromMah: '{mah} mAh × {v} V ÷ 1000 = {wh} Wh',
+			useNote: 'چارجنگ کے دوران فون استعمال کرنے سے (اسکرین آن، گیمز، ویڈیو، ہاٹ اسپاٹ) کچھ توانائی وہیں خرچ ہو جاتی ہے، اس لیے پورے چارج کم ملتے ہیں۔ گرمی، پرانا پاور بینک اور پرانی فون بیٹری بھی یہ تعداد کم کرتے ہیں۔',
+			copy: 'شیئر لنک کاپی کریں',
+			copied: 'لنک کاپی ہو گیا',
+			copyFail: 'نیچے والا لنک کاپی کریں:',
+			fix: 'نتیجہ دیکھنے کے لیے نمایاں خانہ درست کریں۔',
+			err_blank: 'نمبر لکھیں۔',
+			err_nan: 'صرف ہندسے لکھیں، مثلاً 20000 یا 3.7۔',
+			err_zero: '0 سے زیادہ ہونا چاہیے۔',
+			err_negative: '0 سے زیادہ ہونا چاہیے۔',
+			err_range: '{min} سے {max} کے درمیان نمبر لکھیں۔',
+			err_volt_usb: '{n} وولٹ USB آؤٹ پٹ وولٹیج ہے۔ بیٹری کے سیل کا نارمل وولٹیج لکھیں (عموماً 3.6–3.85 وولٹ)۔',
+			err_volt_range: 'سیل کا نارمل وولٹیج 3.0 اور 4.5 وولٹ کے درمیان ہونا چاہیے۔',
+			err_eff_range: '1 سے 100 تک فیصد لکھیں۔',
+			err_eff_order: '“زیادہ” والا نمبر “کم” کے برابر یا اس سے زیادہ ہونا چاہیے۔',
+			methodTitle: 'یہ اندازہ کیسے لگایا جاتا ہے',
+			m1: 'بیٹری کا سائز واٹ آور (Wh) میں موازنہ کیا جاتا ہے، کیونکہ صرف mAh وولٹیج کو نظر انداز کرتا ہے۔ آپ mAh لکھیں تو کیلکولیٹر اسے بدلتا ہے: Wh = mAh × نارمل وولٹ ÷ 1000۔',
+			m2: 'پورے چارج = پاور بینک Wh × افادیت ÷ فون بیٹری Wh۔ افادیت صرف ایک بار لگائی جاتی ہے۔ کم اور زیادہ افادیت سے رینج کے دونوں سرے نکلتے ہیں، ایک اعشاریہ تک۔',
+			m3: 'دو الگ وولٹیج اہم ہیں۔ سیل کا نارمل وولٹیج (تقریباً 3.6–3.85 وولٹ) وہ ہے جس پر mAh گنا جاتا ہے، اس لیے یہ mAh کو جمع شدہ توانائی میں بدلتا ہے۔ USB آؤٹ پٹ وولٹیج (5 وولٹ، یا فاسٹ چارجنگ میں 9 وولٹ اور زیادہ) صرف کیبل میں بجلی پہنچانے کا طریقہ ہے، اس سے جمع توانائی نہیں بدلتی۔ USB وولٹیج سیل وولٹیج کے خانے میں نہ لکھیں۔',
+			m4: 'افادیت کی رینج راستے کے نقصانات کو شامل کرتی ہے: پاور بینک کا کنورٹر، کیبل، اور فون کا چارجنگ سرکٹ اور بیٹری۔ اصل نقصان آلات، چارجنگ اسپیڈ، درجہ حرارت اور بیٹری کی عمر پر منحصر ہے۔',
+			limitsTitle: 'حدود',
+			l1: '“پورا چارج” کا مطلب ہے فون بیٹری کے 0% سے 100% جتنی توانائی۔ لوگ عموماً 20–30% سے چارج کرتے ہیں، اس لیے انہیں پورے چارج سے زیادہ ٹاپ اپ ملتے ہیں۔',
+			l2: 'افادیت کی رینج ایک قابلِ تبدیلی فرضیہ ہے، آپ کے آلات کی پیمائش نہیں۔',
+			l3: 'لیبل غلط یا بڑھا چڑھا کر لکھے ہو سکتے ہیں، اور بیٹری پرانی ہونے سے گنجائش کم ہوتی ہے۔',
+			l4: 'لیپ ٹاپ یا کئی سیل والی بیٹری کے لیے ان کے لیبل کا Wh دیکھے بغیر استعمال نہ کریں۔',
+			sourcesTitle: 'حوالہ جات',
+			versionLine: 'ورژن {v} · {d} · موبائل گیکس، لاہور',
+			openTool: 'موبائل گیکس پر کیلکولیٹر کھولیں',
+			pickPhone: 'اپنا فون چنیں (اختیاری)',
+			pickNone: 'فہرست میں نہیں: بیٹری کا سائز لکھیں',
+			pickedFrom: 'بیٹری کا سائز کمپنی کی اسپیسفکیشن سے؛ وولٹیج 3.85 وولٹ کا فرضیہ ہے۔',
+			flyTitle: 'ہوائی سفر',
+			fly_ok: '100 Wh تک: ہینڈ کیری میں بغیر اجازت کی اجازت ہے۔ چیک اِن بیگ میں کبھی نہیں، زیادہ سے زیادہ دو پاور بینک، جہاز میں ری چارج نہیں۔',
+			fly_approval: '100–160 Wh: ایئر لائن کی اجازت ضروری ہے، اور بہت سی ایئر لائنز انکار کرتی ہیں۔ سفر سے پہلے پوچھ لیں۔',
+			fly_no: '160 Wh سے زیادہ: مسافر پروازوں پر اجازت نہیں۔',
+			flyNote: 'ICAO کے قواعد، 27 مارچ 2026۔ بہت سی ایئر لائنز اس سے سخت ہیں۔',
+			shopTitle: 'اس فون کے لیے اسٹاک میں',
+			tier_pocket: 'جیب والا',
+			tier_daily: 'پورا دن',
+			tier_travel: 'سب سے بڑا',
+			shopCharges: '{x} چارج',
+			shopNote: 'چارج کا حساب پروڈکٹ کے mAh کو 3.7 وولٹ اور آپ کی افادیت کی رینج پر مان کر کیا گیا ہے۔',
+			noscript: 'اس کیلکولیٹر کے لیے JavaScript ضروری ہے۔ فارمولا: پورے چارج = پاور بینک Wh × افادیت (تقریباً 60–75%) ÷ فون بیٹری Wh۔',
+			pbHint: 'مثال: 20000'
+		}
+	};
+	if (typeof module === 'object' && module.exports) {
+		module.exports = T;
+	} else {
+		root.PBBC_I18N = T;
+	}
+}(typeof self !== 'undefined' ? self : this));
+
+</script>
+<script>
+/*!
+ * Power Bank Backup Calculator — defaults and sources. Edit this file, not the UI, to change a default.
+ * Every default is either an example the visitor replaces (marked on screen) or a labelled assumption backed by a
+ * source below. See docs/METHODOLOGY.md for how each number was chosen.
+ */
+(function (root) {
+	'use strict';
+	var C = {
+		/* Page that shared links open when the page sets no data-share-base. Empty = the current page. */
+		shareBase: '',
+
+		/* Example scenario on first load (labelled "example values" on screen). */
+		defaults: {
+			a: { mode: 'mah', mah: '10000', v: '3.7', wh: '' },
+			b: { on: true, mode: 'mah', mah: '20000', v: '3.7', wh: '' },
+			p: { mode: 'mah', mah: '5000', v: '3.85', wh: '', phone: '' },
+			/* End-to-end: power bank conversion (~75–85%) × phone charging (~80–90%) ≈ 60–77%; see sources 3–5. */
+			e: { lo: '60', hi: '75' }
+		},
+
+		/* Voltage assumed for shop products whose mAh is read from the product name. */
+		productCellV: 3.7,
+
+		/* Each source was opened and checked on 5 Dec 2026. */
+		sources: [
+			{
+				title: 'Battery University — BU-205: Types of Lithium-ion',
+				url: 'https://batteryuniversity.com/article/bu-205-types-of-lithium-ion',
+				note: { en: 'Nominal voltage of common lithium-ion chemistries: 3.6–3.7 V.', ur: 'عام لیتھیم آئن سیلز کا نارمل وولٹیج: 3.6–3.7 وولٹ۔' }
+			},
+			{
+				title: 'Lenovo / Motorola — battery compliance (MSDS) table',
+				url: 'https://www.lenovo.com/us/en/compliance/battery-msds/index.html',
+				note: { en: 'Phone batteries listed at 3.85 V (e.g. BL270, 15.4 Wh) and 3.8–3.82 V.', ur: 'فون بیٹریاں 3.85 وولٹ (مثلاً BL270، 15.4 Wh) اور 3.8–3.82 وولٹ پر درج ہیں۔' }
+			},
+			{
+				title: 'Xiaomi 22.5W Power Bank 10000 — specifications',
+				url: 'https://www.mi.com/uk/product/xiaomi-22-5w-power-bank-10000/specs/',
+				note: { en: '37 Wh of cells (10000 mAh, 3.7 V) rated to deliver at least 5500 mAh at 5 V (27.5 Wh), about 74%.', ur: '37 Wh کے سیل (10000 mAh، 3.7 V) کم از کم 5500 mAh پر 5 وولٹ (27.5 Wh) دیتے ہیں، تقریباً 74%۔' }
+			},
+			{
+				title: 'Anker — Why is the rated capacity of power banks lower than expected?',
+				url: 'https://service.anker.com/article-description/Why-is-the-Rated-Capacity-of-Power-Banks-Lower-Than-Expected',
+				note: { en: 'Maker’s estimate: power bank conversion about 80–85%; phone-side charging loses roughly 10–20% more.', ur: 'کمپنی کا اندازہ: پاور بینک کی کنورژن تقریباً 80–85%؛ فون کی چارجنگ میں مزید 10–20% نقصان۔' }
+			},
+			{
+				title: 'GB/T 35590-2017 (China) — portable power bank standard, catalogue summary',
+				url: 'https://codeofchina.com/standard/GBT35590-2017.html',
+				note: { en: 'Defines conversion efficiency (output energy ÷ cell energy); at least 80% when the maker states no value. Power bank stage only.', ur: 'کنورژن افادیت کی تعریف (آؤٹ پٹ ÷ سیل توانائی)؛ اگر کمپنی نہ بتائے تو کم از کم 80%۔ صرف پاور بینک کا مرحلہ۔' }
+			},
+			{
+				title: 'USB-IF — USB Power Delivery 3.1 announcement (PDF)',
+				url: 'https://www.usb.org/sites/default/files/2021-05/USB%20PG%20USB%20PD%203.1%20DevUpdate%20Announcement_FINAL.pdf',
+				note: { en: 'USB output voltages: 5, 9, 15 and 20 V (and 28–48 V in PD 3.1). These carry power; they are not the cell voltage.', ur: 'USB آؤٹ پٹ وولٹیج: 5، 9، 15 اور 20 وولٹ (PD 3.1 میں 28–48)۔ یہ بجلی پہنچاتے ہیں، سیل وولٹیج نہیں۔' }
+			},
+			{
+				title: 'IATA — Lithium Battery Guidance Document 2026 (PDF)',
+				url: 'https://www.iata.org/contentassets/05e6d8742b0047259bf3a700bc9d42b9/lithium-battery-guidance-document.pdf',
+				note: { en: 'Watt-hours = nominal voltage × ampere-hours (mAh ÷ 1000).', ur: 'واٹ آور = نارمل وولٹیج × ایمپیئر آور (mAh ÷ 1000)۔' }
+			},
+			{
+				title: 'UK Civil Aviation Authority — 2026 rules for lithium batteries and power banks',
+				url: 'https://www.caa.co.uk/commercial-industry/airlines/dangerous-goods/changes-to-rules-on-the-carriage-of-lithium-cellsbatteries-and-power-banks/',
+				note: { en: 'ICAO rules from 27 March 2026: up to 100 Wh without approval, 100–160 Wh with airline approval, at most two power banks, no recharging on board.', ur: '27 مارچ 2026 سے ICAO قواعد: 100 Wh تک بغیر اجازت، 100–160 Wh ایئر لائن کی اجازت سے، زیادہ سے زیادہ دو پاور بینک، جہاز میں ری چارج نہیں۔' }
+			},
+			{
+				title: 'FAA PackSafe — Lithium batteries',
+				url: 'https://www.faa.gov/hazmat/packsafe/lithium-batteries',
+				note: { en: 'Spare lithium-ion batteries: carry-on only; up to 100 Wh, or 101–160 Wh with airline approval.', ur: 'اضافی لیتھیم آئن بیٹریاں صرف ہینڈ کیری میں؛ 100 Wh تک، یا ایئر لائن کی اجازت سے 101–160 Wh۔' }
+			}
+		]
+	};
+	if (typeof module === 'object' && module.exports) {
+		module.exports = C;
+	} else {
+		root.PBBC_CONFIG = C;
+	}
+}(typeof self !== 'undefined' ? self : this));
+
+</script>
+<script>
+/*! Phone battery capacities (mAh). Source: GSMArena and the makers' spec pages, checked 7 Nov 2026 by Mobile Geeks.
+ * Global / Pakistan variants. Voltage is not listed by most makers, so the calculator applies the editable 3.85 V assumption. */
+(function (root) {
+	'use strict';
+	var P = [["Samsung", "Galaxy A06", 5000], ["Samsung", "Galaxy A07 (4G)", 5000], ["Samsung", "Galaxy A15", 5000], ["Samsung", "Galaxy A16", 5000], ["Samsung", "Galaxy A17", 5000], ["Samsung", "Galaxy A25", 5000], ["Samsung", "Galaxy A26", 5000], ["Samsung", "Galaxy A35", 5000], ["Samsung", "Galaxy A36", 5000], ["Samsung", "Galaxy A55", 5000], ["Samsung", "Galaxy A56", 5000], ["Samsung", "Galaxy S23 Ultra", 5000], ["Samsung", "Galaxy S24", 4000], ["Samsung", "Galaxy S24 FE", 4700], ["Samsung", "Galaxy S24 Ultra", 5000], ["Samsung", "Galaxy S25", 4000], ["Samsung", "Galaxy S25 FE", 4900], ["Samsung", "Galaxy S25 Ultra", 5000], ["Samsung", "Galaxy Z Flip7", 4300], ["Samsung", "Galaxy Z Fold7", 4400], ["Apple", "iPhone 11", 3110], ["Apple", "iPhone 12", 2815], ["Apple", "iPhone 13", 3240], ["Apple", "iPhone 13 Pro Max", 4352], ["Apple", "iPhone 14", 3279], ["Apple", "iPhone 14 Pro Max", 4323], ["Apple", "iPhone 15", 3349], ["Apple", "iPhone 15 Pro", 3274], ["Apple", "iPhone 15 Pro Max", 4441], ["Apple", "iPhone 16", 3561], ["Apple", "iPhone 16 Pro", 3582], ["Apple", "iPhone 16 Pro Max", 4685], ["Apple", "iPhone 16e", 4005], ["Apple", "iPhone 17", 3692], ["Apple", "iPhone Air", 3149], ["Apple", "iPhone 17 Pro", 3998], ["Apple", "iPhone 17 Pro Max", 4832], ["Infinix", "Smart 9", 5000], ["Infinix", "Smart 10", 5000], ["Infinix", "Hot 50", 5000], ["Infinix", "Hot 50 Pro+", 5000], ["Infinix", "Hot 60 5G", 5200], ["Infinix", "Note 40", 5000], ["Infinix", "Note 40 Pro", 5000], ["Infinix", "Note 50", 5200], ["Infinix", "GT 30 Pro", 5500], ["Infinix", "Zero 40", 5000], ["Tecno", "Spark 30", 5000], ["Tecno", "Spark 30 Pro", 5000], ["Tecno", "Spark 40 (4G)", 5200], ["Tecno", "Spark 40 Pro", 5200], ["Tecno", "Camon 30", 5000], ["Tecno", "Camon 40", 5200], ["Tecno", "Pova 6 Pro", 6000], ["Tecno", "Pova 7 (4G)", 7000], ["Xiaomi", "Redmi A3", 5000], ["Xiaomi", "Redmi A5", 5200], ["Xiaomi", "Redmi 13", 5030], ["Xiaomi", "Redmi 14C", 5160], ["Xiaomi", "Redmi 15C", 6000], ["Xiaomi", "Redmi Note 13", 5000], ["Xiaomi", "Redmi Note 13 Pro (4G)", 5000], ["Xiaomi", "Redmi Note 14 (4G)", 5500], ["Xiaomi", "Redmi Note 14 Pro (4G)", 5500], ["Xiaomi", "Redmi Note 14 Pro+ 5G", 5110], ["Xiaomi", "Poco X6 Pro", 5000], ["Xiaomi", "Poco F7", 6500], ["Xiaomi", "Xiaomi 14T", 5000], ["Xiaomi", "Xiaomi 15", 5240], ["Vivo", "Y03", 5000], ["Vivo", "Y19s (4G)", 5500], ["Vivo", "Y29 (4G)", 6500], ["Vivo", "V40", 5500], ["Vivo", "V50", 6000], ["Vivo", "V60", 6500], ["Oppo", "A3x", 5100], ["Oppo", "A60", 5000], ["Oppo", "A5 Pro", 5800], ["Oppo", "Reno 12", 5000], ["Oppo", "Reno 13", 5600], ["Oppo", "Reno 14", 6000], ["realme", "C61", 5000], ["realme", "C65", 5000], ["realme", "C75", 6000], ["realme", "Note 60", 5000], ["realme", "14 Pro+", 6000], ["Google", "Pixel 8", 4575], ["Google", "Pixel 8 Pro", 5050], ["Google", "Pixel 9", 4700], ["Google", "Pixel 9 Pro XL", 5060], ["Google", "Pixel 9a", 5100], ["Google", "Pixel 10", 4970], ["OnePlus", "12", 5400], ["OnePlus", "13", 6000], ["OnePlus", "Nord CE4", 5500], ["OnePlus", "Nord 4", 5500], ["Honor", "X9b", 5800], ["Honor", "X9c", 6600], ["Nothing", "Phone (3a)", 5000]];
+	if (typeof module === 'object' && module.exports) { module.exports = P; } else { root.PBBC_PHONES = P; }
+}(typeof self !== 'undefined' ? self : this));
+
+</script>
+<script>
+/*!
+ * Power Bank Backup Calculator — user interface. Needs pbbc-core.js, pbbc-i18n.js and pbbc-config.js first.
+ * Mounts on every element with class "pbbc-root". Options come from data attributes:
+ *   data-lang="en|ur"   starting language (a shared link's language wins)
+ *   data-share-base     page that shared links open (default: config.shareBase, else the current page)
+ *   data-share-here="1" shared links open the current page when data-share-base is empty (WordPress plugin)
+ *   data-analytics="1"  send GA4 events through the site's own gtag/dataLayer (default: off, nothing is sent)
+ */
+(function () {
+	'use strict';
+	var P = window.PBBC, T = window.PBBC_I18N, C = window.PBBC_CONFIG;
+	if (!P || !T || !C) {
+		return;
+	}
+
+	function esc(s) {
+		return String(s === undefined || s === null ? '' : s)
+			.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+	}
+	function fill(str, vars) {
+		return String(str).replace(/\{(\w+)\}/g, function (m, k) {
+			return vars && vars[k] !== undefined ? vars[k] : m;
+		});
+	}
+	function fmt(n, dec) {
+		return Number(n).toLocaleString('en-US', { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 });
+	}
+	function num(n) {
+		/* Numbers stay left-to-right inside Urdu text. */
+		return '<bdi dir="ltr">' + n + '</bdi>';
+	}
+	function clone(o) {
+		return JSON.parse(JSON.stringify(o));
+	}
+	function track(name, params) {
+		try {
+			if (typeof window.gtag === 'function') {
+				window.gtag('event', name, params || {});
+			} else if (window.dataLayer && window.dataLayer.push) {
+				window.dataLayer.push(Object.assign({ event: name }, params || {}));
+			}
+		} catch (e) { /* analytics is optional */ }
+	}
+
+	var uid = 0;
+
+	function mount(root) {
+		if (root.getAttribute('data-pbbc-ready')) {
+			return;
+		}
+		root.setAttribute('data-pbbc-ready', '1');
+		var id = 'pbbc' + (++uid);
+		var shareBase = root.getAttribute('data-share-base') ||
+			(root.getAttribute('data-share-here') !== '1' && C.shareBase) || String(window.location.href).split('#')[0];
+		var analytics = root.getAttribute('data-analytics') === '1';
+		var state = clone(C.defaults);
+		state.lang = root.getAttribute('data-lang') === 'ur' ? 'ur' : 'en';
+		var example = true;      /* still showing the example values */
+		var lastTracked = '';
+		var trackTimer = null;
+
+		var PHONES = window.PBBC_PHONES || [];
+		var SHOP = null;
+		try {
+			SHOP = JSON.parse(root.getAttribute('data-shop') || 'null');
+		} catch (e) {
+			SHOP = null;
+		}
+		var shared = P.decode(window.location.hash) || P.decodeLegacy(window.location.search, PHONES);
+		if (shared) {
+			['a', 'b', 'p', 'e', 'lang'].forEach(function (k) {
+				if (shared[k]) {
+					state[k] = shared[k];
+				}
+			});
+			example = false;
+		}
+
+		function t(key) {
+			var s = T[state.lang][key] !== undefined ? T[state.lang][key] : T.en[key];
+			if (state.lang === 'ur' && typeof s === 'string') {
+				/* Keep numbers with their units left-to-right inside Urdu sentences (LRI … PDI). */
+				s = s.replace(/\d[\d.,]*(?:\s?[–-]\s?\d[\d.,]*)?(?:\s?(?:Wh|mAh|V|W|%))?/g, '\u2066$&\u2069');
+			}
+			return s;
+		}
+
+		function errText(err) {
+			if (!err) {
+				return '';
+			}
+			var vars = { min: fmt(err.min || 0, err.min % 1 ? 1 : 0), max: fmt(err.max || 0, err.max % 1 ? 1 : 0) };
+			if (err.error === 'volt_usb') {
+				vars.n = '';
+			}
+			return fill(t('err_' + err.error), vars);
+		}
+
+		function input(key, field, label, value, help) {
+			var fid = id + '-' + key + '-' + field;
+			return '<div class="pbbc-field" data-field="' + key + '.' + field + '">' +
+				'<label for="' + fid + '">' + esc(label) + '</label>' +
+				'<input id="' + fid + '" type="text" inputmode="decimal" autocomplete="off" dir="ltr" spellcheck="false"' +
+				' data-key="' + key + '" data-prop="' + field + '" value="' + esc(value) + '"' +
+				' aria-describedby="' + fid + '-err' + (help ? ' ' + fid + '-help' : '') + '">' +
+				(help ? '<p class="pbbc-help" id="' + fid + '-help">' + esc(help) + '</p>' : '') +
+				'<p class="pbbc-err" id="' + fid + '-err" role="alert"></p>' +
+				'</div>';
+		}
+
+		function device(key, title, kind) {
+			var d = state[key];
+			var name = id + '-' + key + '-mode';
+			var picker = '';
+			if (kind === 'phone' && PHONES.length) {
+				var pid = id + '-phonepick';
+				var brands = [];
+				var groups = {};
+				PHONES.forEach(function (r) {
+					if (!groups[r[0]]) {
+						groups[r[0]] = [];
+						brands.push(r[0]);
+					}
+					groups[r[0]].push(r);
+				});
+				picker = '<div class="pbbc-field pbbc-pick"><label for="' + pid + '">' + esc(t('pickPhone')) + '</label>' +
+					'<select id="' + pid + '" data-act-change="phone"><option value="">' + esc(t('pickNone')) + '</option>' +
+					brands.map(function (b) {
+						return '<optgroup label="' + esc(b) + '">' + groups[b].map(function (r) {
+							var s = P.slug(r[0], r[1]);
+							return '<option value="' + esc(s) + '"' + (d.phone === s ? ' selected' : '') + '>' + esc(r[0] + ' ' + r[1]) + ' (' + fmt(r[2]) + ' mAh)</option>';
+						}).join('') + '</optgroup>';
+					}).join('') + '</select>' +
+					(d.phone ? '<p class="pbbc-help">' + esc(t('pickedFrom')) + '</p>' : '') + '</div>';
+			}
+			var html = '<fieldset class="pbbc-dev pbbc-dev-' + key + '">' +
+				'<legend>' + esc(title) + (key === 'b' ? ' <button type="button" class="pbbc-link" data-act="nocompare">' + esc(t('removeCompare')) + '</button>' : '') + '</legend>' + picker +
+				'<div class="pbbc-seg" role="radiogroup">' +
+				'<label><input type="radio" name="' + name + '" value="mah" data-key="' + key + '" data-prop="mode"' + (d.mode !== 'wh' ? ' checked' : '') + '><span>' + esc(t('modeMah')) + '</span></label>' +
+				'<label><input type="radio" name="' + name + '" value="wh" data-key="' + key + '" data-prop="mode"' + (d.mode === 'wh' ? ' checked' : '') + '><span>' + esc(t('modeWh')) + '</span></label>' +
+				'</div>';
+			if (d.mode === 'wh') {
+				html += input(key, 'wh', t('wh'), d.wh, t('whHelp'));
+			} else {
+				html += '<div class="pbbc-row">' +
+					input(key, 'mah', t('mah'), d.mah, '') +
+					input(key, 'v', t('volts'), d.v, '') +
+					'</div><p class="pbbc-help pbbc-assume">' + esc(kind === 'phone' ? t('phoneVoltHelp') : t('bankVoltHelp')) + '</p>' +
+					'<p class="pbbc-conv" data-conv="' + key + '"></p>';
+			}
+			return html + '</fieldset>';
+		}
+
+		function sourcesHtml() {
+			if (!C.sources || !C.sources.length) {
+				return '';
+			}
+			return '<h4>' + esc(t('sourcesTitle')) + '</h4><ol class="pbbc-sources">' + C.sources.map(function (s) {
+				return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>' +
+					(s.note ? ' — ' + esc(s.note[state.lang] || s.note.en || s.note) : '') +
+					(s.checked ? ' <span class="pbbc-muted">(' + esc(s.checked) + ')</span>' : '') + '</li>';
+			}).join('') + '</ol>';
+		}
+
+		function render() {
+			var L = T[state.lang];
+			root.setAttribute('dir', L.dir);
+			root.setAttribute('lang', state.lang);
+			root.classList.toggle('pbbc-rtl', L.dir === 'rtl');
+			root.innerHTML =
+				'<div class="pbbc-head"><h2 class="pbbc-title">' + esc(t('title')) + '</h2>' +
+				'<button type="button" class="pbbc-lang" data-act="lang" lang="' + (state.lang === 'en' ? 'ur' : 'en') + '">' + esc(t('switchTo')) + '</button></div>' +
+				'<p class="pbbc-intro">' + esc(t('intro')) + '</p>' +
+				(example ? '<p class="pbbc-note" data-example>' + esc(t('exampleNote')) + '</p>' : '') +
+				'<form class="pbbc-form" novalidate onsubmit="return false">' +
+				device('a', t('bankA'), 'bank') +
+				(state.b && state.b.on ? device('b', t('bankB'), 'bank') : '<button type="button" class="pbbc-btn pbbc-btn-ghost" data-act="compare">+ ' + esc(t('compare')) + '</button>') +
+				device('p', t('phone'), 'phone') +
+				'<fieldset class="pbbc-dev pbbc-eff"><legend>' + esc(t('eff')) + '</legend>' +
+				'<div class="pbbc-row">' + input('e', 'lo', t('effLo'), state.e.lo, '') + input('e', 'hi', t('effHi'), state.e.hi, '') + '</div>' +
+				'<p class="pbbc-help">' + esc(t('effHelp')) + '</p><p class="pbbc-warn" data-warn></p></fieldset>' +
+				'</form>' +
+				'<section class="pbbc-result" aria-live="polite"><div data-out></div>' +
+				'<p class="pbbc-use">' + esc(t('useNote')) + '</p>' +
+				'<div class="pbbc-share"><button type="button" class="pbbc-btn" data-act="copy">' + esc(t('copy')) + '</button>' +
+				'<span class="pbbc-copied" data-copied role="status"></span>' +
+				'<input type="text" class="pbbc-shareurl" data-shareurl readonly dir="ltr" hidden aria-label="' + esc(t('copy')) + '"></div></section>' +
+				'<details class="pbbc-method"><summary>' + esc(t('methodTitle')) + '</summary>' +
+				'<p>' + esc(t('m1')) + '</p><p class="pbbc-formula" dir="ltr">charges = (bank Wh × efficiency) ÷ phone Wh</p>' +
+				'<p>' + esc(t('m2')) + '</p><p>' + esc(t('m3')) + '</p><p>' + esc(t('m4')) + '</p>' +
+				'<h4>' + esc(t('limitsTitle')) + '</h4><ul><li>' + esc(t('l1')) + '</li><li>' + esc(t('l2')) + '</li><li>' + esc(t('l3')) + '</li><li>' + esc(t('l4')) + '</li></ul>' +
+				sourcesHtml() +
+				'<p class="pbbc-muted">' + fill(esc(t('versionLine')), { v: num(P.VERSION), d: num(P.RELEASED) }) + '</p>' +
+				'</details>';
+			update();
+		}
+
+		function devLabel(r, d) {
+			return r.fromMah ? fmt(r.mah) + ' mAh' : fmt(r.wh, r.wh % 1 ? 1 : 0) + ' Wh';
+		}
+
+		function rangeText(res) {
+			if (res.lowR === res.highR) {
+				return fill(t('resultSingle'), { x: num(res.lowR.toFixed(1)) });
+			}
+			return num(res.lowR.toFixed(1) + '–' + res.highR.toFixed(1));
+		}
+
+		function card(key, title, res, dev) {
+			var ph = out.phone;
+			return '<div class="pbbc-card">' +
+				'<p class="pbbc-card-h">' + esc(title) + ' · ' + num(esc(devLabel(dev))) + '</p>' +
+				'<p class="pbbc-big">' + rangeText(res) + ' <span>' + esc(t('resultUnit')) + '</span></p>' +
+				'<p class="pbbc-line">' + fill(esc(t('resultLine')), {
+					bank: num(esc(devLabel(dev))), phone: phoneName() || num(esc(devLabel(ph))), range: rangeText(res)
+				}) + '</p>' +
+				'<p class="pbbc-small">' + fill(esc(t('energyLine')), {
+					bank: num(fmt(dev.wh, 1) + ' Wh'), dl: num(fmt(res.deliveredLowWh, 1) + '–' + fmt(res.deliveredHighWh, 1) + ' Wh'), phone: num(fmt(ph.wh, 1) + ' Wh')
+				}) + '</p>' + flyHtml(dev.wh) + '</div>';
+		}
+
+		function phoneName() {
+			var name = '';
+			if (state.p.phone) {
+				PHONES.forEach(function (r) {
+					if (P.slug(r[0], r[1]) === state.p.phone) {
+						name = '<bdi>' + esc(r[0] + ' ' + r[1]) + '</bdi>';
+					}
+				});
+			}
+			return name;
+		}
+
+		function flyHtml(wh) {
+			var f = P.flight(wh);
+			if (!f) {
+				return '';
+			}
+			return '<p class="pbbc-fly pbbc-fly-' + f + '"><strong>' + esc(t('flyTitle')) + ' · ' + num(fmt(wh, 1) + ' Wh') + ':</strong> ' + esc(t('fly_' + f)) + '</p>';
+		}
+
+		function shopHtml() {
+			if (!SHOP || !SHOP.items || !SHOP.items.length || !out.phone.ok || !out.eff.ok) {
+				return '';
+			}
+			var list = P.picks(SHOP.items, out.phone.wh, out.eff.lo, out.eff.hi, C.productCellV);
+			if (!list.length) {
+				return '';
+			}
+			return '<div class="pbbc-shop"><h3 class="pbbc-rtitle">' + esc(t('shopTitle')) + '</h3><div class="pbbc-shop-grid">' +
+				list.map(function (pk) {
+					var it = pk.it;
+					var range = pk.r.lowR === pk.r.highR ? pk.r.lowR.toFixed(1) : pk.r.lowR.toFixed(1) + '–' + pk.r.highR.toFixed(1);
+					return '<a class="pbbc-prod" href="' + esc(it.url) + '" data-pbbc-product>' +
+						'<span class="pbbc-tier">' + esc(t('tier_' + pk.tier)) + ' · ' + fill(esc(t('shopCharges')), { x: num(range) }) + '</span>' +
+						(it.img ? '<img src="' + esc(it.img) + '" alt="" width="96" height="96" loading="lazy" decoding="async">' : '') +
+						'<span class="pbbc-pname">' + esc(it.name) + '</span>' +
+						'<span class="pbbc-pmeta">' + num(fmt(it.mah) + ' mAh' + (it.w ? ' · ' + it.w + 'W' : '')) + '</span>' +
+						(it.price ? '<span class="pbbc-price">' + num(esc((SHOP.currency || 'Rs') + ' ' + fmt(it.price))) + '</span>' : '') +
+						'</a>';
+				}).join('') + '</div><p class="pbbc-help">' + esc(t('shopNote')) + (SHOP.note ? ' ' + esc(SHOP.note) : '') + '</p></div>';
+		}
+
+		var out = null;
+
+		function update() {
+			out = P.compute(state);
+			/* field errors */
+			root.querySelectorAll('.pbbc-field[data-field]').forEach(function (f) {
+				var err = out.errors[f.getAttribute('data-field')];
+				var inp = f.querySelector('input');
+				var p = f.querySelector('.pbbc-err');
+				if (err && err.error === 'volt_usb') {
+					p.textContent = fill(t('err_volt_usb'), { n: P.parseNum(inp.value) });
+				} else {
+					p.textContent = errText(err);
+				}
+				f.classList.toggle('is-err', !!err);
+				inp.setAttribute('aria-invalid', err ? 'true' : 'false');
+			});
+			/* mAh → Wh working */
+			['a', 'b', 'p'].forEach(function (k) {
+				var el = root.querySelector('[data-conv="' + k + '"]');
+				var r = out[k === 'p' ? 'phone' : k];
+				if (el) {
+					el.innerHTML = r && r.ok && r.fromMah ? num(esc(fill(t('fromMah'), { mah: fmt(r.mah), v: r.v, wh: fmt(r.wh, 1) }))) : '';
+				}
+			});
+			var warn = root.querySelector('[data-warn]');
+			if (warn) {
+				warn.textContent = out.eff.ok && out.eff.warn ? t(out.eff.warn === 'high' ? 'effWarnHigh' : 'effWarnLow') : '';
+			}
+			var box = root.querySelector('[data-out]');
+			var html = '<h3 class="pbbc-rtitle">' + esc(t('resultTitle')) + '</h3>';
+			var any = false;
+			if (out.results.a) {
+				html += card('a', t('bankA'), out.results.a, out.a);
+				any = true;
+			}
+			if (out.results.b) {
+				html += card('b', t('bankB'), out.results.b, out.b);
+				if (out.results.a) {
+					html += '<p class="pbbc-ratio">' + fill(esc(t('compareLine')), { x: num(P.round1(out.b.wh / out.a.wh).toFixed(1)) }) + '</p>';
+				}
+				any = true;
+			}
+			if (!out.ok) {
+				html += '<p class="pbbc-fix">' + esc(t('fix')) + '</p>';
+			}
+			if (any) {
+				html += '<p class="pbbc-help">' + esc(t('flyNote')) + '</p>';
+			}
+			html += shopHtml();
+			box.innerHTML = html;
+			root.classList.toggle('pbbc-has-result', any);
+			var copyBtn = root.querySelector('[data-act="copy"]');
+			if (copyBtn) {
+				copyBtn.disabled = !out.ok;
+			}
+		}
+
+		function shareUrl() {
+			return shareBase.split('#')[0] + '#' + P.encode(state);
+		}
+
+		function scheduleTrack() {
+			clearTimeout(trackTimer);
+			trackTimer = setTimeout(function () {
+				if (!out || !out.ok) {
+					return;
+				}
+				var key = P.encode(state);
+				if (key === lastTracked) {
+					return;
+				}
+				lastTracked = key;
+				analytics && track('pbbc_calculate', {
+					pbbc_lang: state.lang,
+					pbbc_compare: state.b && state.b.on ? 1 : 0,
+					pbbc_low: out.results.a ? out.results.a.lowR : 0,
+					pbbc_high: out.results.a ? out.results.a.highR : 0
+				});
+			}, 1500);
+		}
+
+		function dropExampleNote() {
+			if (example) {
+				example = false;
+				var n = root.querySelector('[data-example]');
+				if (n) {
+					n.parentNode.removeChild(n);
+				}
+			}
+		}
+
+		root.addEventListener('input', function (ev) {
+			var el = ev.target;
+			var key = el.getAttribute('data-key'), prop = el.getAttribute('data-prop');
+			if (!key || !prop || prop === 'mode') {
+				return;
+			}
+			state[key][prop] = el.value;
+			if (key === 'p' && prop === 'mah' && state.p.phone) {
+				/* Typed over a picked phone's size: it is no longer that phone. */
+				state.p.phone = '';
+				var sel = root.querySelector('[data-act-change="phone"]');
+				if (sel) {
+					sel.value = '';
+				}
+			}
+			dropExampleNote();
+			update();
+			scheduleTrack();
+		});
+
+		root.addEventListener('change', function (ev) {
+			var el = ev.target;
+			if (el.getAttribute('data-act-change') === 'phone') {
+				var chosen = null;
+				PHONES.forEach(function (r) {
+					if (P.slug(r[0], r[1]) === el.value) {
+						chosen = r;
+					}
+				});
+				state.p.phone = chosen ? el.value : '';
+				if (chosen) {
+					state.p.mode = 'mah';
+					state.p.mah = String(chosen[2]);
+					if (!String(state.p.v || '').trim()) {
+						state.p.v = '3.85';
+					}
+				}
+				dropExampleNote();
+				render();
+				var again2 = root.querySelector('[data-act-change="phone"]');
+				if (again2) {
+					again2.focus();
+				}
+				scheduleTrack();
+				return;
+			}
+			if (el.getAttribute('data-prop') !== 'mode') {
+				return;
+			}
+			var key = el.getAttribute('data-key');
+			var d = state[key];
+			/* Carry the energy across so switching mode keeps the same battery. */
+			var r = P.energy(d, key === 'p' ? 'phone' : 'bank');
+			d.mode = el.value;
+			if (el.value === 'wh' && r.ok && !String(d.wh || '').trim()) {
+				d.wh = String(P.round1(r.wh));
+			}
+			dropExampleNote();
+			render();
+			var again = root.querySelector('input[name="' + id + '-' + key + '-mode"][value="' + el.value + '"]');
+			if (again) {
+				again.focus();
+			}
+			scheduleTrack();
+		});
+
+		root.addEventListener('click', function (ev) {
+			var btn = ev.target.closest ? ev.target.closest('[data-act]') : null;
+			if (!btn) {
+				return;
+			}
+			var act = btn.getAttribute('data-act');
+			if (act === 'lang') {
+				state.lang = state.lang === 'en' ? 'ur' : 'en';
+				render();
+				var lb = root.querySelector('[data-act="lang"]');
+				if (lb) {
+					lb.focus();
+				}
+				analytics && track('pbbc_language', { pbbc_lang: state.lang });
+			} else if (act === 'compare') {
+				state.b = state.b && state.b.mah !== undefined ? state.b : clone(C.defaults.b);
+				state.b.on = true;
+				render();
+			} else if (act === 'nocompare') {
+				state.b.on = false;
+				render();
+			} else if (act === 'copy') {
+				var url = shareUrl();
+				var msg = root.querySelector('[data-copied]');
+				var field = root.querySelector('[data-shareurl]');
+				field.value = url;
+				var done = function () {
+					msg.textContent = t('copied');
+					field.hidden = false;
+				};
+				var fail = function () {
+					msg.textContent = t('copyFail');
+					field.hidden = false;
+					field.focus();
+					field.select();
+				};
+				if (navigator.clipboard && window.isSecureContext) {
+					navigator.clipboard.writeText(url).then(done, fail);
+				} else {
+					fail();
+				}
+				analytics && track('pbbc_share', { pbbc_lang: state.lang });
+			}
+		});
+
+		window.addEventListener('hashchange', function () {
+			var s = P.decode(window.location.hash);
+			if (s) {
+				['a', 'b', 'p', 'e', 'lang'].forEach(function (k) {
+					if (s[k]) {
+						state[k] = s[k];
+					}
+				});
+				example = false;
+				render();
+			}
+		});
+
+		render();
+		root.pbbc = { state: state, render: render, shareUrl: shareUrl, result: function () { return out; } };
+	}
+
+	function boot() {
+		var nodes = document.querySelectorAll('.pbbc-root');
+		for (var i = 0; i < nodes.length; i++) {
+			mount(nodes[i]);
+		}
+	}
+	window.PBBC.mount = mount;
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', boot);
+	} else {
+		boot();
+	}
+}());
+
+</script>
+</body>
+</html>

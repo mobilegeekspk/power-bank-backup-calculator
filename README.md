@@ -48,9 +48,9 @@ The **nominal cell voltage** (about 3.6–3.85 V) is the voltage the mAh rating 
 
 ## Use it
 
-**Standalone:** open `dist/power-bank-backup-calculator-standalone-1.0.0.html`. It is one file, works offline, and shared links open on the Mobile Geeks page.
+**Standalone:** open `dist/power-bank-backup-calculator-standalone-1.0.2.html`. It is one file, works offline, and shared links open on the Mobile Geeks page.
 
-**WordPress:** install `dist/power-bank-backup-calculator-1.0.0.zip` and add `[power_bank_calculator]` to a page. See [WordPress setup](docs/WORDPRESS-SETUP.md).
+**WordPress:** install [Power Bank Backup Calculator](https://wordpress.org/plugins/power-bank-backup-calculator/) from the WordPress.org plugin directory (or upload `dist/power-bank-backup-calculator-1.0.2.zip`) and add `[power_bank_calculator]` to a page. See [WordPress setup](docs/WORDPRESS-SETUP.md).
 
 **Any site:** load `src/pbbc.css` and the five scripts in this order: `pbbc-core.js`, `pbbc-i18n.js`, `pbbc-config.js`, `pbbc-phones.js`, `pbbc-ui.js`. Then add:
 
@@ -85,7 +85,7 @@ The other tests need `npm i jsdom @php-wasm/node@3 @php-wasm/universal@3`:
 node tests/ui.test.mjs && node tests/phplint.mjs && node tests/php-shortcode.mjs
 ```
 
-Results for 1.0.0 are in [docs/TEST-RESULTS.md](docs/TEST-RESULTS.md).
+Results are in [docs/TEST-RESULTS.md](docs/TEST-RESULTS.md).
 
 ## Limitations
 
@@ -96,7 +96,7 @@ Results for 1.0.0 are in [docs/TEST-RESULTS.md](docs/TEST-RESULTS.md).
 
 ## Version
 
-1.0.0, released 2026-12-05. See [CHANGELOG.md](CHANGELOG.md).
+1.0.2, released 2026-12-06. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence
 

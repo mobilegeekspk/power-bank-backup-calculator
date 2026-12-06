@@ -15,7 +15,8 @@ function t(name, ok, detail) {
 }
 
 function page(url, rootAttrs = '', opts = {}) {
-	const dom = new JSDOM('<!DOCTYPE html><html><body><div class="pbbc-root" data-lang="en" data-share-base="https://www.mobilegeeks.pk/power-bank-calculator/"' + rootAttrs + '></div></body></html>', { url, runScripts: 'outside-only', pretendToBeVisual: true });
+	const base = opts.noShareBase ? '' : ' data-share-base="https://www.mobilegeeks.pk/power-bank-calculator/"';
+	const dom = new JSDOM('<!DOCTYPE html><html><body><div class="pbbc-root" data-lang="en"' + base + rootAttrs + '></div></body></html>', { url, runScripts: 'outside-only', pretendToBeVisual: true });
 	const w = dom.window;
 	w.gtag = function () { (w.__ev = w.__ev || []).push([...arguments]); };
 	if (opts.clipboard) {
@@ -34,14 +35,14 @@ function type(env, sel, value) {
 const txt = (env) => env.root.querySelector('[data-out]').textContent.replace(/\s+/g, ' ');
 
 // Default render
-let e = page('https://www.mobilegeeks.pk/power-bank-calculator/');
+let e = page('https://www.mobilegeeks.pk/power-bank-calculator/', ' data-analytics="1"');
 t('renders English, ltr', e.root.getAttribute('dir') === 'ltr' && e.root.getAttribute('lang') === 'en');
 t('example note shown', !!e.root.querySelector('[data-example]'));
 t('two results by default (10k vs 20k)', /1\.2–1\.4/.test(txt(e)) && /2\.3–2\.9/.test(txt(e)), txt(e).slice(0, 200));
 t('mAh→Wh working shown', /10,000 mAh × 3\.7 V ÷ 1000 = 37\.0 Wh/.test(e.root.textContent));
 t('flight line', /Up to 100 Wh/.test(txt(e)));
 t('sources listed with links', e.root.querySelectorAll('.pbbc-sources a[href^="https://"]').length >= 8);
-t('version and date shown', /Version 1\.0\.0/.test(e.root.textContent) && /2026-12-05/.test(e.root.textContent));
+t('version and date shown', /Version 1\.0\.2/.test(e.root.textContent) && /2026-12-06/.test(e.root.textContent));
 t('inputs are LTR text with decimal keyboard', [...e.root.querySelectorAll('input[data-prop]:not([type=radio])')].every((i) => i.getAttribute('inputmode') === 'decimal' && i.getAttribute('dir') === 'ltr'));
 
 // Typing clears the example note and recalculates
@@ -152,13 +153,31 @@ const shop = JSON.stringify({ currency: 'Rs', items: [{ name: 'Audionic 10000mAh
 const e6 = page('https://www.mobilegeeks.pk/power-bank-calculator/', " data-shop='" + shop + "'");
 t('shop cards render', e6.root.querySelectorAll('.pbbc-prod').length === 2);
 t('shop price + charges', /Rs 5,199/.test(txt(e6)) && /2\.3–2\.9 charges/.test(txt(e6)));
-const e7 = page('https://www.mobilegeeks.pk/power-bank-calculator/');
+const e7 = page('https://www.mobilegeeks.pk/power-bank-calculator/', ' data-analytics="1"');
 t('no shop data => no shop section', !e7.root.querySelector('.pbbc-shop'));
 
 // Analytics event after a valid change (debounced)
 type(e7, '#pbbc1-a-mah', '15000');
 await new Promise((r) => setTimeout(r, 1700));
 t('pbbc_calculate event', (e7.w.__ev || []).some((x) => x[1] === 'pbbc_calculate'));
+
+// default: no events at all
+const e9 = page('https://www.mobilegeeks.pk/power-bank-calculator/');
+type(e9, '#pbbc1-a-mah', '15000');
+await new Promise((r) => setTimeout(r, 1700));
+e9.root.querySelector('[data-act="copy"]').click();
+t('analytics off by default: no events', !(e9.w.__ev || []).length, e9.w.__ev);
+
+// WordPress plugin on another site, archive page: shared links open the current page
+const e10 = page('https://example.org/tools/?page_id=7', ' data-share-here="1"', { noShareBase: true });
+e10.root.querySelector('[data-act="copy"]').click();
+const u10 = e10.root.querySelector('[data-shareurl]').value;
+t('share-here uses current page (keeps its query)', u10.indexOf('https://example.org/tools/?page_id=7#pbbc=1&') === 0, u10);
+
+// No attributes and no config shareBase: shared links open the current page
+const e11 = page('https://example.net/calc/', '', { noShareBase: true });
+e11.root.querySelector('[data-act="copy"]').click();
+t('no attributes: current page', e11.root.querySelector('[data-shareurl]').value.indexOf('https://example.net/calc/#pbbc=1&') === 0);
 
 // Escaping: hostile hash values never become HTML
 const e8 = page('https://www.mobilegeeks.pk/power-bank-calculator/#pbbc=1&a=wh:%3Cimg%20src=x%20onerror=alert(1)%3E&p=wh:20&e=70-80');

@@ -36,3 +36,13 @@ ZIP SHA-256 `518bdb5b…c1e611` (rebuilt 5 Dec with the MIT licence file; code u
 - **WP Rocket and Cloudflare** behaviour with the plugin (Used CSS, delay JS exclusion, cache purge).
 - **GA4 events arriving** in your property: the calculator calls `gtag`, but whether the events show up in GA4 is untested.
 - **Screen reader** pass (labels, `aria-live` result and `role=alert` errors are in place but not listened to).
+
+## Plugin Check (1.0.1, 6 Dec 2026)
+
+Official Plugin Check plugin (latest from WordPress.org) in WordPress Playground, WordPress 7.1.5, PHP 8.3. All categories ticked (General, Plugin Repo, Security, Performance, Accessibility), Errors and Warnings shown. Result: "Checks complete. No errors found." ZIP: dist/power-bank-backup-calculator-1.0.1.zip.
+
+## 1.0.2 (6 Dec 2026, after the WordPress.org pre-review)
+
+- core.test.js 72/72, ui.test.mjs 60/60 (new: no events without `data-analytics="1"`; share link uses the current page when nothing is set), php-shortcode.mjs 19/19 (`analytics="1"` adds the attribute, default adds none), PHP lint 7.4 + 8.3 OK.
+- ZIP sha256 532ec8733ff72bc51c0666897e2e445f88ea4329fe39b4b472f99d037a8154a7.
+- Plugin Check was not re-run: the changes are two defaults and readme text. 1.0.1 had no errors.

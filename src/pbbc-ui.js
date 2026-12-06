@@ -2,7 +2,9 @@
  * Power Bank Backup Calculator — user interface. Needs pbbc-core.js, pbbc-i18n.js and pbbc-config.js first.
  * Mounts on every element with class "pbbc-root". Options come from data attributes:
  *   data-lang="en|ur"   starting language (a shared link's language wins)
- *   data-share-base     page that shared links open (default: config.shareBase)
+ *   data-share-base     page that shared links open (default: config.shareBase, else the current page)
+ *   data-share-here="1" shared links open the current page when data-share-base is empty (WordPress plugin)
+ *   data-analytics="1"  send GA4 events through the site's own gtag/dataLayer (default: off, nothing is sent)
  */
 (function () {
 	'use strict';
@@ -49,7 +51,9 @@
 		}
 		root.setAttribute('data-pbbc-ready', '1');
 		var id = 'pbbc' + (++uid);
-		var shareBase = root.getAttribute('data-share-base') || C.shareBase;
+		var shareBase = root.getAttribute('data-share-base') ||
+			(root.getAttribute('data-share-here') !== '1' && C.shareBase) || String(window.location.href).split('#')[0];
+		var analytics = root.getAttribute('data-analytics') === '1';
 		var state = clone(C.defaults);
 		state.lang = root.getAttribute('data-lang') === 'ur' ? 'ur' : 'en';
 		var example = true;      /* still showing the example values */
@@ -331,7 +335,7 @@
 					return;
 				}
 				lastTracked = key;
-				track('pbbc_calculate', {
+				analytics && track('pbbc_calculate', {
 					pbbc_lang: state.lang,
 					pbbc_compare: state.b && state.b.on ? 1 : 0,
 					pbbc_low: out.results.a ? out.results.a.lowR : 0,
@@ -429,7 +433,7 @@
 				if (lb) {
 					lb.focus();
 				}
-				track('pbbc_language', { pbbc_lang: state.lang });
+				analytics && track('pbbc_language', { pbbc_lang: state.lang });
 			} else if (act === 'compare') {
 				state.b = state.b && state.b.mah !== undefined ? state.b : clone(C.defaults.b);
 				state.b.on = true;
@@ -457,7 +461,7 @@
 				} else {
 					fail();
 				}
-				track('pbbc_share', { pbbc_lang: state.lang });
+				analytics && track('pbbc_share', { pbbc_lang: state.lang });
 			}
 		});
 

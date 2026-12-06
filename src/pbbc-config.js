@@ -6,8 +6,8 @@
 (function (root) {
 	'use strict';
 	var C = {
-		/* Shared links always open on the production tool page. */
-		shareBase: 'https://www.mobilegeeks.pk/power-bank-calculator/',
+		/* Page that shared links open when the page sets no data-share-base. Empty = the current page. */
+		shareBase: '',
 
 		/* Example scenario on first load (labelled "example values" on screen). */
 		defaults: {

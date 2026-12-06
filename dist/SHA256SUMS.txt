@@ -1,2 +1,2 @@
-518bdb5bf72e723a20c48fbe45ca5c1d04cdd8d5bee8bf6cdffb2bdb78c1e611  power-bank-backup-calculator-1.0.0.zip
-53e754a27546b0153fb0870a7babb90ed2856c23810f9c75d372e3f56c18a921  power-bank-backup-calculator-standalone-1.0.0.html
+532ec8733ff72bc51c0666897e2e445f88ea4329fe39b4b472f99d037a8154a7  power-bank-backup-calculator-1.0.2.zip
+6334674189f77872484e40f338f2004c8d9f76e402899483fba8b6135dddf4a4  power-bank-backup-calculator-standalone-1.0.2.html

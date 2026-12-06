@@ -2,13 +2,14 @@
 
 ## Any WordPress site
 
-1. **Plugins → Add New → Upload Plugin**, choose `power-bank-backup-calculator-1.0.0.zip`, then **Install Now** and **Activate**.
+1. **Plugins → Add New**, search for "Power Bank Backup Calculator", then **Install Now** and **Activate**. Or use **Upload Plugin** with `power-bank-backup-calculator-1.0.2.zip`.
 2. Edit the page and add a Shortcode block with `[power_bank_calculator]`.
 3. Options:
    - `lang="ur"` starts the calculator in Urdu.
    - `share_base="https://…/"` sets the page shared links open (default: the page itself).
    - `shop_category="power-banks"` turns on WooCommerce suggestions from that category.
    - `schema="0"` turns off the WebApplication JSON-LD.
+   - `analytics="1"` turns on Google Analytics events (off by default, see [Analytics](#analytics-ga4)).
 4. The CSS and JS load only on pages with the shortcode. With WP Rocket, the plugin already:
    - excludes its CSS from "Remove unused CSS", because the calculator builds its HTML in the browser;
    - excludes its scripts from "Delay JavaScript execution" (`nowprocket`), so the calculator shows without waiting for a tap.
@@ -43,7 +44,7 @@ Things that stay as they are:
 
 ## Analytics (GA4)
 
-If `gtag` or `dataLayer` is on the page, the calculator sends:
+Off by default since 1.0.2. Add `analytics="1"` to the shortcode (or `data-analytics="1"` to the `<div>` outside WordPress) to turn it on. Then, if `gtag` or `dataLayer` is on the page, the calculator sends:
 
 - `pbbc_calculate`: a finished calculation, sent 1.5 s after the last change, once per distinct set of inputs. Parameters: `pbbc_lang`, `pbbc_compare`, `pbbc_low`, `pbbc_high`. This is the "calculator completions" number.
 - `pbbc_share`: the copy-link button.

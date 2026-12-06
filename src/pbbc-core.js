@@ -21,8 +21,8 @@
 }(typeof self !== 'undefined' ? self : this, function () {
 	'use strict';
 
-	var VERSION = '1.0.0';
-	var RELEASED = '2026-12-05';
+	var VERSION = '1.0.2';
+	var RELEASED = '2026-12-06';
 
 	/* Input limits. Wide enough for real devices, tight enough to catch typing slips. */
 	var LIMITS = {

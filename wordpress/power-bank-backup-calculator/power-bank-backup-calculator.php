@@ -3,8 +3,8 @@
  * Plugin Name:       Power Bank Backup Calculator
  * Plugin URI:        https://www.mobilegeeks.pk/power-bank-calculator/
  * Description:       How many full charges can a power bank really give a phone? English and Urdu calculator with Wh or mAh input, an editable efficiency range, two-bank comparison, flight check and share links. Shortcode: [power_bank_calculator].
- * Version:           1.0.0
- * Requires at least: 5.8
+ * Version:           1.0.2
+ * Requires at least: 5.7
  * Requires PHP:      7.4
  * Author:            Mobile Geeks Pakistan
  * Author URI:        https://www.mobilegeeks.pk/
@@ -13,15 +13,15 @@
  * License URI:       https://opensource.org/licenses/MIT
  *
  * The calculation runs in the visitor's browser (assets/pbbc-core.js, the same file as the standalone demo).
- * No external requests, no tracking of its own (it sends GA4 events only if the site already has gtag/dataLayer),
- * no login, nothing stored.
+ * No external requests and no tracking. Google Analytics events are off unless the site owner adds analytics="1".
+ * No login, nothing stored except a 6-hour cache of shop suggestions.
  *
  * @package PowerBankBackupCalculator
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PBBC_VERSION', '1.0.0' );
+define( 'PBBC_VERSION', '1.0.2' );
 define( 'PBBC_URL', plugin_dir_url( __FILE__ ) );
 define( 'PBBC_PATH', plugin_dir_path( __FILE__ ) );
 
@@ -29,6 +29,7 @@ final class PBBC_Plugin {
 
 	const SHORTCODE = 'power_bank_calculator';
 	const TRANSIENT = 'pbbc_shop_';
+	const KEYS      = 'pbbc_shop_keys';
 
 	/** Script handles in load order. */
 	const SCRIPTS = array(
@@ -113,6 +114,7 @@ final class PBBC_Plugin {
 				'share_base'    => '',
 				'shop_category' => '',
 				'schema'        => '1',
+				'analytics'     => '0',
 			),
 			$atts,
 			self::SHORTCODE
@@ -130,6 +132,12 @@ final class PBBC_Plugin {
 		$attrs = ' data-lang="' . esc_attr( $lang ) . '"';
 		if ( $share ) {
 			$attrs .= ' data-share-base="' . esc_url( $share ) . '"';
+		} else {
+			// Not a single post or page: shared links open the page the visitor is on.
+			$attrs .= ' data-share-here="1"';
+		}
+		if ( '1' === (string) $atts['analytics'] ) {
+			$attrs .= ' data-analytics="1"';
 		}
 		$cat = sanitize_title( $atts['shop_category'] );
 		if ( $cat ) {
@@ -140,7 +148,7 @@ final class PBBC_Plugin {
 		}
 
 		$html  = '<div class="pbbc-root"' . $attrs . '>';
-		$html .= '<noscript><p class="pbbc-noscript">This calculator needs JavaScript. The formula: full charges = power bank Wh × efficiency (about 60–75%) ÷ phone battery Wh.</p>';
+		$html .= '<noscript><p class="pbbc-noscript">' . esc_html__( 'This calculator needs JavaScript. The formula: full charges = power bank Wh × efficiency (about 60–75%) ÷ phone battery Wh.', 'power-bank-backup-calculator' ) . '</p>';
 		$html .= '<p class="pbbc-noscript" dir="rtl" lang="ur">اس کیلکولیٹر کے لیے JavaScript ضروری ہے۔ فارمولا: پورے چارج = پاور بینک Wh × افادیت (تقریباً 60–75%) ÷ فون بیٹری Wh۔</p></noscript>';
 		$html .= '</div>';
 
@@ -167,7 +175,7 @@ final class PBBC_Plugin {
 			'offers'              => array( '@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'PKR' ),
 			'publisher'           => array( '@type' => 'Organization', 'name' => get_bloginfo( 'name' ), 'url' => home_url( '/' ) ),
 		);
-		return '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . '</script>';
+		return wp_get_inline_script_tag( wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ), array( 'type' => 'application/ld+json' ) );
 	}
 
 	// --- Shop suggestions (WooCommerce, optional) ---------------------------------------------------------------------------
@@ -238,14 +246,27 @@ final class PBBC_Plugin {
 			);
 		}
 		set_transient( $key, $out, 6 * HOUR_IN_SECONDS );
+		$keys = (array) get_option( self::KEYS, array() );
+		if ( ! in_array( $key, $keys, true ) ) {
+			$keys[] = $key;
+			update_option( self::KEYS, $keys, false );
+		}
 		return $out;
 	}
 
 	public static function forget_shop() {
-		global $wpdb;
-		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_' . self::TRANSIENT ) . '%', $wpdb->esc_like( '_transient_timeout_' . self::TRANSIENT ) . '%' ) );
+		foreach ( (array) get_option( self::KEYS, array() ) as $key ) {
+			delete_transient( $key );
+		}
+	}
+
+	/** Deactivation and uninstall: remove the cached shop lists and the list of cache keys. */
+	public static function cleanup() {
+		self::forget_shop();
+		delete_option( self::KEYS );
 	}
 }
 
 PBBC_Plugin::init();
-register_deactivation_hook( __FILE__, array( 'PBBC_Plugin', 'forget_shop' ) );
+register_deactivation_hook( __FILE__, array( 'PBBC_Plugin', 'cleanup' ) );
+register_uninstall_hook( __FILE__, array( 'PBBC_Plugin', 'cleanup' ) );
